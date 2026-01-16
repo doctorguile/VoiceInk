@@ -21,19 +21,25 @@ class LicenseViewModel: ObservableObject {
     private let licenseManager = LicenseManager.shared
 
     init() {
-        loadLicenseState()
+        loadLicenseState(postNotification: true)
     }
 
-    func startTrial() {
+    func reloadState() {
+        loadLicenseState(postNotification: false)
+    }
+
+    func startTrial(postNotification: Bool = true) {
         // Only set trial start date if it hasn't been set before
         if licenseManager.trialStartDate == nil {
             licenseManager.trialStartDate = Date()
             licenseState = .trial(daysRemaining: trialPeriodDays)
-            NotificationCenter.default.post(name: .licenseStatusChanged, object: nil)
+            if postNotification {
+                NotificationCenter.default.post(name: .licenseStatusChanged, object: nil)
+            }
         }
     }
 
-    private func loadLicenseState() {
+    private func loadLicenseState(postNotification: Bool) {
         // Check for existing license key
         if let storedLicenseKey = licenseManager.licenseKey {
             self.licenseKey = storedLicenseKey
@@ -52,7 +58,7 @@ class LicenseViewModel: ObservableObject {
         if !hasLaunchedBefore {
             // First launch - start trial automatically
             userDefaults.set(true, forKey: "VoiceInkHasLaunchedBefore")
-            startTrial()
+            startTrial(postNotification: postNotification)
             return
         }
 
@@ -67,7 +73,7 @@ class LicenseViewModel: ObservableObject {
             }
         } else {
             // No trial has been started yet - start it now
-            startTrial()
+            startTrial(postNotification: postNotification)
         }
     }
     
@@ -185,7 +191,7 @@ class LicenseViewModel: ObservableObject {
         validationMessage = nil
         activationsLimit = 0
         NotificationCenter.default.post(name: .licenseStatusChanged, object: nil)
-        loadLicenseState()
+        loadLicenseState(postNotification: false)
     }
 }
 

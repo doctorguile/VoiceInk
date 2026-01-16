@@ -9,27 +9,43 @@ Before you begin, ensure you have:
 - Xcode (latest version recommended)
 - Swift (latest version recommended)
 - Git (for cloning repositories)
+- cmake (install via `brew install cmake` or use nix)
 
-## Quick Start with Makefile (Recommended)
+## Quick Start (Recommended)
 
-The easiest way to build VoiceInk is using the included Makefile, which automates the entire build process including building and linking the whisper framework.
-
-### Simple Build Commands
+The easiest way to build VoiceInk is using the bootstrap script, which handles everything from scratch:
 
 ```bash
 # Clone the repository
 git clone https://github.com/Beingpax/VoiceInk.git
 cd VoiceInk
 
-# Build everything (recommended for first-time setup)
-make all
+# Build everything from scratch (first-time setup)
+make bootstrap
 
-# Or for development (build and run)
+# Or run the script directly
+./scripts/build-all.sh
+```
+
+This will:
+1. Clone and build whisper.cpp with the correct headers
+2. Create the XCFramework for macOS (arm64 + x86_64)
+3. Set up symlinks for Xcode
+4. Build VoiceInk with ad-hoc signing
+
+### Development Commands
+
+```bash
+# Build and run
 make dev
+
+# Just run (after building)
+make run
 ```
 
 ### Available Makefile Commands
 
+- `make bootstrap` - Complete build from scratch (recommended for first-time setup)
 - `make check` or `make healthcheck` - Verify all required tools are installed
 - `make whisper` - Clone and build whisper.cpp XCFramework automatically
 - `make setup` - Prepare the whisper framework for linking

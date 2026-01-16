@@ -2,8 +2,10 @@
 DEPS_DIR := $(HOME)/VoiceInk-Dependencies
 WHISPER_CPP_DIR := $(DEPS_DIR)/whisper.cpp
 FRAMEWORK_PATH := $(WHISPER_CPP_DIR)/build-apple/whisper.xcframework
+# Xcode project expects this path
+EXPECTED_DEPS_DIR := $(HOME)/Projects/VoiceInk-Dependencies
 
-.PHONY: all clean whisper setup build check healthcheck help dev run
+.PHONY: all clean whisper setup build build-grep-error release check healthcheck help dev run bootstrap
 
 # Default target
 all: check build
@@ -43,6 +45,24 @@ setup: whisper
 build: setup
 	xcodebuild -project VoiceInk.xcodeproj -scheme VoiceInk -configuration Debug CODE_SIGN_IDENTITY="" build
 
+build-grep-error: setup
+	xcodebuild -project VoiceInk.xcodeproj \
+      -scheme VoiceInk \
+      -configuration Debug \
+      CODE_SIGN_IDENTITY="-" \
+      CODE_SIGNING_REQUIRED=NO \
+      CODE_SIGNING_ALLOWED=NO \
+      build 2>&1 | grep -A 5 "error:"
+
+release: setup
+	xcodebuild -project VoiceInk.xcodeproj \
+      -scheme VoiceInk \
+      -configuration Release \
+      CODE_SIGN_IDENTITY="-" \
+      CODE_SIGNING_REQUIRED=NO \
+      CODE_SIGNING_ALLOWED=NO \
+      build
+
 # Run application
 run:
 	@echo "Looking for VoiceInk.app..."
@@ -61,13 +81,19 @@ clean:
 	@rm -rf $(DEPS_DIR)
 	@echo "Clean complete"
 
+# Bootstrap: Complete build from scratch (recommended for first-time setup)
+bootstrap:
+	@./scripts/build-all.sh
+
 # Help
 help:
 	@echo "Available targets:"
+	@echo "  bootstrap          Complete build from scratch (recommended for first-time setup)"
 	@echo "  check/healthcheck  Check if required CLI tools are installed"
 	@echo "  whisper            Clone and build whisper.cpp XCFramework"
 	@echo "  setup              Copy whisper XCFramework to VoiceInk project"
-	@echo "  build              Build the VoiceInk Xcode project"
+	@echo "  build              Build the VoiceInk Xcode project (Debug)"
+	@echo "  release            Build the VoiceInk Xcode project (Release)"
 	@echo "  run                Launch the built VoiceInk app"
 	@echo "  dev                Build and run the app (for development)"
 	@echo "  all                Run full build process (default)"

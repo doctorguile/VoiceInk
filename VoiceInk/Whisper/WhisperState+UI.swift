@@ -131,7 +131,7 @@ extension WhisperState {
     }
     
     @objc func handleLicenseStatusChanged() {
-        self.licenseViewModel = LicenseViewModel()
+        self.licenseViewModel.reloadState()
     }
     
     @objc func handlePromptChange() {
