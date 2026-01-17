@@ -63,6 +63,15 @@ release: setup
       CODE_SIGNING_ALLOWED=NO \
       build
 
+release-grep-error: setup
+	xcodebuild -project VoiceInk.xcodeproj \
+      -scheme VoiceInk \
+      -configuration Release \
+      CODE_SIGN_IDENTITY="-" \
+      CODE_SIGNING_REQUIRED=NO \
+      CODE_SIGNING_ALLOWED=NO \
+      build 2>&1 | grep -A 5 "error:"
+
 # Run application
 run:
 	@echo "Looking for VoiceInk.app..."
